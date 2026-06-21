@@ -1,0 +1,892 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Crispyandeals - Mumbai Street Food</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #fdf8f3;
+      --card: #ffffff;
+      --foreground: #1e1410;
+      --muted: #7a6a5a;
+      --border: #e8ddd4;
+      --primary: #e85d04;
+      --primary-dark: #c94f02;
+      --secondary: #f8a100;
+      --accent: #fff4e8;
+      --radius: 14px;
+      --shadow: 0 4px 24px rgba(232,93,4,0.10);
+      --shadow-lg: 0 12px 40px rgba(0,0,0,0.13);
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: var(--bg);
+      color: var(--foreground);
+      min-height: 100vh;
+    }
+    h1, h2, h3, h4 {
+      font-family: 'Bricolage Grotesque', sans-serif;
+    }
+
+    
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(253,248,243,0.90);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 32px; height: 64px;
+    }
+    .nav-logo {
+      font-family: 'Bricolage Grotesque', sans-serif;
+      font-size: 1.4rem; font-weight: 800;
+      color: var(--primary); text-decoration: none; letter-spacing: -0.5px;
+    }
+    .nav-links {
+      display: flex; align-items: center; gap: 8px; list-style: none;
+    }
+    .nav-links a {
+      display: flex; align-items: center; gap: 6px;
+      padding: 8px 16px; border-radius: 40px;
+      font-size: 0.9rem; font-weight: 600;
+      color: var(--muted); text-decoration: none;
+      transition: background 0.2s, color 0.2s;
+    }
+    .nav-links a:hover, .nav-links a.active {
+      background: var(--accent); color: var(--primary);
+    }
+    .nav-right { display: flex; align-items: center; gap: 10px; }
+    .btn-cart {
+      display: flex; align-items: center; gap: 6px;
+      background: var(--accent); color: var(--primary);
+      border: none; border-radius: 40px;
+      padding: 8px 18px; font-size: 0.9rem; font-weight: 600;
+      cursor: pointer; font-family: inherit;
+    }
+    .btn-login {
+      background: var(--primary); color: #fff;
+      border: none; border-radius: 40px;
+      padding: 8px 20px; font-size: 0.9rem; font-weight: 600;
+      cursor: pointer; font-family: inherit;
+      transition: background 0.2s;
+    }
+    .btn-login:hover { background: var(--primary-dark); }
+
+    
+    .page { display: none; animation: fadeIn 0.3s ease; }
+    .page.active { display: block; }
+    @keyframes fadeIn { from { opacity:0; transform:translateY(8px);} to { opacity:1; transform:none;} }
+
+    
+    .hero {
+      position: relative; min-height: 88vh;
+      display: flex; align-items: center;
+      overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute; inset: 0; z-index: 0;
+      background-image: url('assets/menu-burger.png');
+      background-size: cover; background-position: center;
+    }
+    .hero-overlay {
+      position: absolute; inset: 0; z-index: 1;
+      background: linear-gradient(90deg, rgba(20,10,5,0.72) 0%, rgba(20,10,5,0.18) 100%);
+    }
+    .hero-content { position: relative; z-index: 2; padding: 0 64px; max-width: 600px; }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(255,255,255,0.15); backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.25);
+      color: #fff; border-radius: 40px;
+      padding: 6px 16px; font-size: 0.78rem; font-weight: 700;
+      letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 24px;
+    }
+    .hero h1 {
+      font-size: clamp(3rem, 6vw, 5.5rem);
+      font-weight: 800; line-height: 1.05;
+      color: #fff; margin-bottom: 20px; letter-spacing: -2px;
+    }
+    .hero h1 span { color: var(--primary); }
+    .hero p { color: rgba(255,255,255,0.80); font-size: 1.1rem; line-height: 1.7; margin-bottom: 36px; }
+    .hero-actions { display: flex; gap: 14px; flex-wrap: wrap; }
+    .btn-primary {
+      background: var(--primary); color: #fff;
+      border: none; border-radius: 40px;
+      padding: 14px 32px; font-size: 1rem; font-weight: 700;
+      cursor: pointer; font-family: inherit;
+      transition: background 0.2s, transform 0.15s;
+    }
+    .btn-primary:hover { background: var(--primary-dark); transform: translateY(-2px); }
+    .btn-outline {
+      background: rgba(255,255,255,0.12); color: #fff;
+      border: 1px solid rgba(255,255,255,0.35); border-radius: 40px;
+      padding: 14px 32px; font-size: 1rem; font-weight: 700;
+      cursor: pointer; font-family: inherit;
+      transition: background 0.2s;
+      backdrop-filter: blur(6px);
+    }
+    .btn-outline:hover { background: rgba(255,255,255,0.22); }
+    .btn-outline-dark {
+      background: transparent; color: var(--foreground);
+      border: 1.5px solid var(--border); border-radius: 40px;
+      padding: 14px 32px; font-size: 1rem; font-weight: 700;
+      cursor: pointer; font-family: inherit;
+      transition: background 0.2s, transform 0.15s;
+    }
+    .btn-outline-dark:hover { background: var(--accent); transform: translateY(-2px); }
+
+    
+    .section { padding: 80px 32px; max-width: 1200px; margin: 0 auto; }
+    .section-label {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--accent); color: var(--primary);
+      border-radius: 40px; padding: 6px 16px;
+      font-size: 0.78rem; font-weight: 700; letter-spacing: 1px;
+      text-transform: uppercase; margin-bottom: 16px;
+    }
+    .section h2 {
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 800; letter-spacing: -1px;
+      margin-bottom: 8px;
+    }
+    .section-sub { color: var(--muted); font-size: 1rem; margin-bottom: 48px; }
+    .offer-grid, .review-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 18px;
+    }
+    .offer-card, .review-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 22px;
+      box-shadow: var(--shadow);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .offer-card:hover, .review-card:hover {
+      transform: translateY(-4px); box-shadow: var(--shadow-lg);
+    }
+    .offer-card strong {
+      display: block; color: var(--primary); font-size: 1.15rem; margin-bottom: 8px;
+    }
+    .offer-card p, .review-card p { color: var(--muted); line-height: 1.6; }
+    .review-card strong { display: block; margin-top: 14px; color: var(--foreground); }
+
+    
+    .food-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 24px; }
+    .food-card {
+      background: var(--card); border-radius: var(--radius);
+      border: 1px solid var(--border); overflow: hidden;
+      box-shadow: var(--shadow); transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .food-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-lg); }
+    .food-card img {
+      width: 100%; height: 200px; object-fit: cover;
+      display: block;
+    }
+    .food-card-body { padding: 20px; }
+    .food-card-tag {
+      display: inline-block; background: var(--accent); color: var(--primary);
+      border-radius: 40px; padding: 3px 12px;
+      font-size: 0.72rem; font-weight: 700; letter-spacing: 0.5px;
+      text-transform: uppercase; margin-bottom: 10px;
+    }
+    .food-card h3 { font-size: 1.2rem; font-weight: 700; margin-bottom: 6px; }
+    .food-card p { color: var(--muted); font-size: 0.875rem; line-height: 1.6; margin-bottom: 16px; }
+    .food-card-footer { display: flex; align-items: center; justify-content: space-between; }
+    .price { font-size: 1.2rem; font-weight: 800; color: var(--primary); }
+    .btn-order {
+      background: var(--primary); color: #fff;
+      border: none; border-radius: 40px;
+      padding: 8px 20px; font-size: 0.85rem; font-weight: 700;
+      cursor: pointer; font-family: inherit;
+      transition: background 0.2s, transform 0.15s;
+    }
+    .btn-order:hover { background: var(--primary-dark); transform: translateY(-1px); }
+    .btn-add {
+      background: var(--primary); color: #fff;
+      border: none; border-radius: 40px;
+      padding: 8px 20px; font-size: 0.85rem; font-weight: 700;
+      cursor: pointer; font-family: inherit;
+      transition: background 0.2s;
+    }
+    .btn-add:hover { background: var(--primary-dark); }
+
+    
+    .login-wrap {
+      min-height: calc(100vh - 64px);
+      display: grid; grid-template-columns: 1fr 1fr;
+    }
+    .login-visual {
+      background-image: url('assets/menu-burger.png');
+      background-size: cover; background-position: center;
+      position: relative;
+    }
+    .login-visual-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(232,93,4,0.75), rgba(20,10,5,0.55));
+      display: flex; flex-direction: column;
+      align-items: flex-start; justify-content: flex-end;
+      padding: 48px;
+    }
+    .login-visual-overlay h2 {
+      font-size: 2.5rem; color: #fff;
+      font-weight: 800; margin-bottom: 12px;
+    }
+    .login-visual-overlay p { color: rgba(255,255,255,0.80); font-size: 1rem; line-height: 1.6; }
+    .login-form-wrap {
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: 48px 64px;
+    }
+    .login-form-wrap h2 { font-size: 2rem; font-weight: 800; margin-bottom: 8px; }
+    .login-form-wrap .sub { color: var(--muted); margin-bottom: 36px; }
+    .form-group { width: 100%; margin-bottom: 20px; }
+    .form-group label {
+      display: block; font-size: 0.85rem; font-weight: 600;
+      margin-bottom: 8px; color: var(--foreground);
+    }
+    .form-group input {
+      width: 100%; padding: 12px 16px;
+      border: 1.5px solid var(--border); border-radius: 10px;
+      font-size: 0.95rem; font-family: inherit;
+      background: var(--card); color: var(--foreground);
+      transition: border-color 0.2s;
+      outline: none;
+    }
+    .form-group input:focus { border-color: var(--primary); }
+    .form-row {
+      width: 100%; display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; margin: -4px 0 18px; color: var(--muted); font-size: 0.86rem;
+    }
+    .remember {
+      display: inline-flex; align-items: center; gap: 8px; font-weight: 600;
+      white-space: nowrap;
+    }
+    .remember input { accent-color: var(--primary); }
+    .form-link { color: var(--primary); font-weight: 700; text-decoration: none; }
+    .signup-note {
+      margin-top: 20px; font-size: 0.9rem; color: var(--muted); text-align: center;
+    }
+    .btn-full {
+      width: 100%; padding: 14px;
+      background: var(--primary); color: #fff;
+      border: none; border-radius: 10px;
+      font-size: 1rem; font-weight: 700;
+      cursor: pointer; font-family: inherit;
+      transition: background 0.2s;
+      margin-top: 8px;
+    }
+    .btn-full:hover { background: var(--primary-dark); }
+
+    
+    .menu-header {
+      background: linear-gradient(135deg, var(--primary) 0%, #c94f02 100%);
+      padding: 60px 32px;
+      text-align: center; color: #fff;
+    }
+    .menu-header h1 { font-size: 3rem; font-weight: 800; margin-bottom: 12px; letter-spacing: -1px; }
+    .menu-header p { opacity: 0.85; font-size: 1.05rem; }
+    .menu-categories { padding: 16px 32px 0; display: flex; gap: 10px; flex-wrap: wrap; max-width: 1200px; margin: 0 auto; }
+    .cat-btn {
+      background: var(--card); border: 1.5px solid var(--border);
+      border-radius: 40px; padding: 8px 20px;
+      font-size: 0.875rem; font-weight: 600;
+      cursor: pointer; font-family: inherit; color: var(--muted);
+      transition: all 0.2s;
+    }
+    .cat-btn.active, .cat-btn:hover {
+      background: var(--primary); color: #fff; border-color: var(--primary);
+    }
+    .menu-section-title {
+      font-size: 1.5rem; font-weight: 800;
+      margin-bottom: 24px; padding-top: 16px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .menu-section-title::after {
+      content: ''; flex: 1; height: 2px;
+      background: var(--border); border-radius: 2px;
+    }
+
+    
+    .cart-bar {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+      background: var(--foreground); color: #fff;
+      border-radius: 40px; padding: 14px 28px;
+      display: flex; align-items: center; gap: 16px;
+      box-shadow: var(--shadow-lg); z-index: 200;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.3s, transform 0.3s;
+      transform: translateX(-50%) translateY(20px);
+    }
+    .cart-bar.visible {
+      opacity: 1; pointer-events: all;
+      transform: translateX(-50%) translateY(0);
+    }
+    .cart-bar span { font-weight: 600; font-size: 0.95rem; }
+    .cart-bar strong { color: var(--secondary); font-size: 1rem; }
+    .btn-checkout {
+      background: var(--primary); color: #fff;
+      border: none; border-radius: 40px;
+      padding: 8px 20px; font-size: 0.875rem; font-weight: 700;
+      cursor: pointer; font-family: inherit;
+    }
+
+    
+    .history-wrap { max-width: 800px; margin: 0 auto; padding: 60px 32px; }
+    .history-wrap h1 { font-size: 2.5rem; font-weight: 800; margin-bottom: 8px; letter-spacing: -1px; }
+    .history-sub { color: var(--muted); margin-bottom: 40px; }
+    .order-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 24px;
+      margin-bottom: 16px; box-shadow: var(--shadow);
+    }
+    .order-card-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .order-id { font-size: 0.8rem; color: var(--muted); }
+    .order-date { font-size: 0.8rem; color: var(--muted); }
+    .order-items { list-style: none; margin-bottom: 16px; }
+    .order-items li {
+      display: flex; justify-content: space-between;
+      padding: 6px 0; border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+    .order-items li:last-child { border-bottom: none; }
+    .order-total {
+      display: flex; justify-content: space-between;
+      font-weight: 700; color: var(--primary); font-size: 1rem;
+    }
+    .order-status {
+      display: inline-flex; align-items: center;
+      border-radius: 40px; padding: 6px 12px;
+      background: #ecfdf5; color: #047857;
+      font-size: 0.78rem; font-weight: 800;
+    }
+    .empty-state { text-align: center; padding: 80px 0; }
+    .empty-icon { font-size: 4rem; margin-bottom: 16px; }
+    .empty-state h3 { font-size: 1.5rem; font-weight: 700; margin-bottom: 8px; }
+    .empty-state p { color: var(--muted); margin-bottom: 24px; }
+
+    
+    .logout-wrap {
+      min-height: calc(100vh - 64px);
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center; padding: 32px;
+    }
+    .logout-icon {
+      width: 88px; height: 88px;
+      background: var(--accent); border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2.5rem; margin-bottom: 28px;
+    }
+    .logout-wrap h2 { font-size: 2.5rem; font-weight: 800; margin-bottom: 12px; letter-spacing: -1px; }
+    .logout-wrap p { color: var(--muted); font-size: 1rem; margin-bottom: 32px; max-width: 400px; }
+    .logout-actions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+    .redirect-bar {
+      background: var(--accent); border-radius: 40px;
+      padding: 10px 24px; font-size: 0.875rem; color: var(--primary); font-weight: 600;
+      margin-bottom: 24px;
+    }
+
+    
+    .toast-container { position: fixed; top: 80px; right: 24px; z-index: 9999; display: flex; flex-direction: column; gap: 10px; }
+    .toast {
+      background: var(--foreground); color: #fff;
+      border-radius: 12px; padding: 14px 20px;
+      font-size: 0.875rem; font-weight: 500;
+      box-shadow: var(--shadow-lg);
+      display: flex; align-items: center; gap: 10px;
+      animation: slideIn 0.3s ease;
+      max-width: 320px;
+    }
+    .toast.success { border-left: 4px solid #22c55e; }
+    .toast.error { border-left: 4px solid #ef4444; }
+    @keyframes slideIn { from { opacity:0; transform:translateX(20px);} to { opacity:1; transform:none;} }
+
+    
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 40px 32px;
+      text-align: center; color: var(--muted); font-size: 0.875rem;
+    }
+    footer strong { color: var(--primary); }
+
+    
+    @media (max-width: 768px) {
+      nav { padding: 0 16px; }
+      .nav-links { display: none; }
+      .hero-content { padding: 0 24px; }
+      .hero h1 { font-size: 2.8rem; }
+      .login-wrap { grid-template-columns: 1fr; }
+      .login-visual { display: none; }
+      .login-form-wrap { padding: 40px 24px; }
+      .section { padding: 48px 16px; }
+      .history-wrap { padding: 40px 16px; }
+      .menu-header h1 { font-size: 2rem; }
+    }
+
+    
+    .cart-badge {
+      background: var(--primary); color: #fff;
+      border-radius: 50%; width: 20px; height: 20px;
+      font-size: 0.7rem; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav>
+  <a class="nav-logo" href="#" onclick="navigate('home')">Crispyandeals</a>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="#" onclick="navigate('home')" data-page="home">&#x2756; Home</a></li>
+    <li><a href="#" onclick="navigate('menu')" data-page="menu">&#x2630; Menu</a></li>
+    <li><a href="#" onclick="navigate('history')" data-page="history">&#x231B; History</a></li>
+  </ul>
+  <div class="nav-right">
+    <button class="btn-cart" onclick="navigate('menu')" id="cartBtn">
+      &#128717; <span id="cartCount">0</span> items
+    </button>
+    <button class="btn-login" id="authBtn" onclick="handleAuthBtn()">Login</button>
+  </div>
+</nav>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- CART FLOATING BAR -->
+<div class="cart-bar" id="cartBar">
+  <span>&#128717; <strong id="cartBarCount">0</strong> items in cart</span>
+  <strong id="cartBarTotal">&#8377;0</strong>
+  <button class="btn-checkout" onclick="checkout()">Checkout</button>
+</div>
+
+<!-- ===== HOME PAGE ===== -->
+<div class="page" id="page-home">
+  <div class="hero">
+    <div class="hero-bg"></div>
+    <div class="hero-overlay"></div>
+    <div class="hero-content">
+      <div class="hero-badge">&#128293; Mumbai Style Street Food</div>
+      <h1>Welcome to <span>Crispy &amp; Deals</span></h1>
+      <p>Enjoy burgers, vada pav, french fries, and frankie with fresh ingredients, quick service, and student-friendly prices.</p>
+      <div class="hero-actions">
+        <button class="btn-primary" onclick="navigate('menu')">Order Now</button>
+        <button class="btn-outline" onclick="navigate('login')">Sign In</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">&#11088; Most Loved</div>
+    <h2>Featured Foods</h2>
+    <p class="section-sub">Burger, vada pav, french fries, and frankie made fresh for every order.</p>
+    <div class="food-grid" id="homeGrid"></div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">&#127873; Special Offers</div>
+    <h2>Deals for Today</h2>
+    <p class="section-sub">Simple combos that make ordering faster and more affordable.</p>
+    <div class="offer-grid">
+      <div class="offer-card">
+        <strong>Student Combo</strong>
+        <p>Burger with french fries at a special discounted price.</p>
+      </div>
+      <div class="offer-card">
+        <strong>Mumbai Snack Pack</strong>
+        <p>Vada pav with frankie for a filling street-food meal.</p>
+      </div>
+      <div class="offer-card">
+        <strong>Free Sauce Upgrade</strong>
+        <p>Add extra chutney or mayo with any cart order.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-label">&#128172; Customer Reviews</div>
+    <h2>What Customers Say</h2>
+    <p class="section-sub">A few quick reviews to make the page feel complete and professional.</p>
+    <div class="review-grid">
+      <div class="review-card">
+        <p>"The burger was crispy, hot, and full of flavor. The menu is easy to use too."</p>
+        <strong>Riya Patel</strong>
+      </div>
+      <div class="review-card">
+        <p>"Vada pav tastes like proper Mumbai street food. Great for a quick snack."</p>
+        <strong>Aman Shah</strong>
+      </div>
+      <div class="review-card">
+        <p>"Clean website, clear prices, and the order history is very useful."</p>
+        <strong>Neha Joshi</strong>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== LOGIN PAGE ===== -->
+<div class="page" id="page-login">
+  <div class="login-wrap">
+    <div class="login-visual">
+      <div class="login-visual-overlay">
+        <h2>Street Food<br/>Made Easy</h2>
+        <p>Order your favorites from<br/>the comfort of your home.</p>
+      </div>
+    </div>
+    <div class="login-form-wrap">
+      <h2>Welcome Back</h2>
+      <p class="sub">Sign in to order your favorites.</p>
+      <div class="form-group">
+        <label>Email / Username</label>
+        <input type="text" id="loginEmail" placeholder="you@example.com or Rahul" />
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" id="loginPass" placeholder="Min. 6 characters" />
+      </div>
+      <div class="form-row">
+        <label class="remember"><input type="checkbox" id="rememberMe" /> Remember me</label>
+        <a class="form-link" href="#" onclick="showToast('Password reset link will be available soon.', 'success')">Forgot Password?</a>
+      </div>
+      <button class="btn-full" onclick="doLogin()">Login</button>
+      <p class="signup-note">
+        New to Crispy &amp; Deals? <a class="form-link" href="#" onclick="showToast('Sign up page will be added soon.', 'success')">Sign Up</a>
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MENU PAGE ===== -->
+<div class="page" id="page-menu">
+  <div class="menu-header">
+    <h1>Our Menu</h1>
+    <p>Fresh. Crispy. Made with love in Mumbai style.</p>
+  </div>
+  <div class="section">
+    <div class="menu-categories">
+      <button class="cat-btn active" onclick="filterCategory('all',this)">All Items</button>
+      <button class="cat-btn" onclick="filterCategory('burger',this)">Burgers</button>
+      <button class="cat-btn" onclick="filterCategory('vadapav',this)">Vada Pav</button>
+      <button class="cat-btn" onclick="filterCategory('fries',this)">French Fries</button>
+      <button class="cat-btn" onclick="filterCategory('frankie',this)">Frankie</button>
+    </div>
+    <div class="food-grid" id="menuGrid" style="margin-top:32px;"></div>
+  </div>
+</div>
+
+<!-- ===== HISTORY PAGE ===== -->
+<div class="page" id="page-history">
+  <div class="history-wrap">
+    <h1>Order History</h1>
+    <p class="history-sub">Order ID, food name, quantity, date and time, amount, and current status.</p>
+    <div id="historyList"></div>
+  </div>
+</div>
+
+<!-- ===== LOGOUT PAGE ===== -->
+<div class="page" id="page-logout">
+  <div class="logout-wrap">
+    <div class="logout-icon">&#128075;</div>
+    <h2>Are you sure you want to logout?</h2>
+    <p>You can cancel and continue ordering, or logout from your Crispy &amp; Deals account.</p>
+    <div class="redirect-bar" id="redirectBar" style="display:none;"></div>
+    <div class="logout-actions">
+      <button class="btn-primary" onclick="confirmLogout()">Logout</button>
+      <button class="btn-outline-dark" onclick="navigate('home')">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <strong>Crispyandeals</strong> &mdash; Vadodara Street Food &copy; 2025. Made with love.
+</footer>
+
+<script>
+
+  const MENU = [
+    {
+      id: 1, cat: 'burger', name: 'Burger',
+      desc: 'Fresh crispy burger with juicy patty, cheese, tomato, onion, lettuce, and creamy sauce.',
+      price: 149,
+      img: 'assets/menu-burger.png'
+    },
+    {
+      id: 2, cat: 'vadapav', name: 'Vada Pav',
+      desc: 'Mumbai style vada pav with spicy potato vada, chutney, and fried green chilli.',
+      price: 49,
+      img: 'assets/menu-vadapav.png'
+    },
+    {
+      id: 3, cat: 'fries', name: 'French Fries',
+      desc: 'Hot golden french fries, crispy outside and soft inside, served with ketchup.',
+      price: 99,
+      img: 'assets/menu-fries.png'
+    },
+    {
+      id: 4, cat: 'frankie', name: 'Frankie',
+      desc: 'Loaded frankie roll with grilled filling, veggies, sauces, and soft roasted wrap.',
+      price: 129,
+      img: 'assets/menu-frankie.png'
+    }
+  ];
+  const CATEGORY_LABELS = {
+    burger: 'Burger', vadapav: 'Vada Pav', fries: 'French Fries', frankie: 'Frankie'
+  };
+
+  let currentPage = 'home';
+  let cart = JSON.parse(localStorage.getItem('cad_cart') || '[]');
+  let history_orders = JSON.parse(localStorage.getItem('cad_history') || '[]');
+  let user = JSON.parse(localStorage.getItem('cad_user') || 'null');
+  let currentFilter = 'all';
+
+  function navigate(page) {
+    if ((page === 'menu' || page === 'history') && !user) {
+      showToast('Please sign in first.', 'error');
+      page = 'login';
+    }
+
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById('page-' + page).classList.add('active');
+
+    document.querySelectorAll('[data-page]').forEach(a => {
+      a.classList.toggle('active', a.dataset.page === page);
+    });
+
+    currentPage = page;
+    window.scrollTo(0, 0);
+
+    if (page === 'history') renderHistory();
+    if (page === 'menu') renderMenu(currentFilter);
+    if (page === 'home') renderHome();
+    if (page === 'logout') prepareLogout();
+    return false;
+  }
+
+  function handleAuthBtn() {
+    if (user) { navigate('logout'); } else { navigate('login'); }
+  }
+
+  function doLogin() {
+    const loginId = document.getElementById('loginEmail').value.trim();
+    const pass = document.getElementById('loginPass').value;
+    const remember = document.getElementById('rememberMe').checked;
+    if (!loginId) { showToast('Please enter your email or username.', 'error'); return; }
+    if (pass.length < 6) { showToast('Password must be at least 6 characters.', 'error'); return; }
+
+    user = { name: loginId.split('@')[0], loginId, remember };
+    localStorage.setItem('cad_user', JSON.stringify(user));
+    updateAuthUI();
+    showToast('Welcome back, ' + user.name + '!', 'success');
+    navigate('home');
+  }
+
+  function prepareLogout() {
+    const bar = document.getElementById('redirectBar');
+    bar.style.display = 'none';
+    bar.textContent = '';
+  }
+
+  function confirmLogout() {
+    user = null;
+    cart = [];
+    localStorage.removeItem('cad_user');
+    localStorage.removeItem('cad_cart');
+    saveCart();
+    updateAuthUI();
+    updateCartUI();
+
+    showToast('You have logged out successfully.', 'success');
+    const bar = document.getElementById('redirectBar');
+    bar.style.display = 'inline-flex';
+    let secs = 3;
+    bar.textContent = 'Redirecting to login in ' + secs + 's...';
+    const t = setInterval(() => {
+      secs--;
+      if (secs <= 0) { clearInterval(t); navigate('login'); }
+      else { bar.textContent = 'Redirecting to login in ' + secs + 's...'; }
+    }, 1000);
+  }
+
+  function updateAuthUI() {
+    const btn = document.getElementById('authBtn');
+    btn.textContent = user ? 'Logout' : 'Login';
+    btn.style.background = user ? '#5f5f5f' : 'var(--primary)';
+  }
+
+  function addToCart(item) {
+    if (!user) { showToast('Please sign in to add items.', 'error'); navigate('login'); return; }
+    const existing = cart.find(c => c.id === item.id);
+    if (existing) { existing.qty++; } else { cart.push({ ...item, qty: 1 }); }
+    saveCart();
+    updateCartUI();
+    showToast(item.name + ' added to cart!', 'success');
+  }
+
+  function saveCart() {
+    localStorage.setItem('cad_cart', JSON.stringify(cart));
+  }
+
+  function cartTotal() {
+    return cart.reduce((sum, c) => sum + c.price * c.qty, 0);
+  }
+  function cartItemCount() {
+    return cart.reduce((sum, c) => sum + c.qty, 0);
+  }
+
+  function updateCartUI() {
+    const count = cartItemCount();
+    document.getElementById('cartCount').textContent = count;
+    document.getElementById('cartBarCount').textContent = count;
+    document.getElementById('cartBarTotal').textContent = '\u20B9' + cartTotal();
+    const bar = document.getElementById('cartBar');
+    if (count > 0 && currentPage === 'menu') { bar.classList.add('visible'); }
+    else { bar.classList.remove('visible'); }
+  }
+
+  function checkout() {
+    if (cart.length === 0) return;
+    const order = {
+      id: 'ORD' + Date.now(),
+      date: new Date().toLocaleString('en-IN', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' }),
+      items: cart.map(c => ({ name: c.name, qty: c.qty, price: c.price })),
+      total: cartTotal(),
+      status: 'Preparing'
+    };
+    history_orders.unshift(order);
+    localStorage.setItem('cad_history', JSON.stringify(history_orders));
+    cart = [];
+    saveCart();
+    updateCartUI();
+    showToast('Order placed successfully!', 'success');
+    navigate('history');
+  }
+
+  function orderNow(item) {
+    if (!user) { showToast('Please sign in first.', 'error'); navigate('login'); return; }
+    const order = {
+      id: 'ORD' + Date.now(),
+      date: new Date().toLocaleString('en-IN', { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' }),
+      items: [{ name: item.name, qty: 1, price: item.price }],
+      total: item.price,
+      status: 'Confirmed'
+    };
+    history_orders.unshift(order);
+    localStorage.setItem('cad_history', JSON.stringify(history_orders));
+    showToast(item.name + ' ordered! Check your history.', 'success');
+  }
+
+  function renderHome() {
+    const featured = MENU;
+    const grid = document.getElementById('homeGrid');
+    grid.innerHTML = featured.map(item => `
+      <div class="food-card">
+        <img src="${item.img}" alt="${item.name}" loading="lazy" />
+        <div class="food-card-body">
+          <span class="food-card-tag">${CATEGORY_LABELS[item.cat]}</span>
+          <h3>${item.name}</h3>
+          <p>${item.desc}</p>
+          <div class="food-card-footer">
+            <span class="price">&#8377;${item.price}</span>
+            <button class="btn-order" onclick='orderNow(${JSON.stringify(item)})'>Order Now</button>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function renderMenu(filter) {
+    const items = filter === 'all' ? MENU : MENU.filter(m => m.cat === filter);
+    const grid = document.getElementById('menuGrid');
+    grid.innerHTML = items.map(item => `
+      <div class="food-card" data-cat="${item.cat}">
+        <img src="${item.img}" alt="${item.name}" loading="lazy" />
+        <div class="food-card-body">
+          <span class="food-card-tag">${CATEGORY_LABELS[item.cat]}</span>
+          <h3>${item.name}</h3>
+          <p>${item.desc}</p>
+          <div class="food-card-footer">
+            <span class="price">&#8377;${item.price}</span>
+            <button class="btn-add" onclick='addToCart(${JSON.stringify(item)})'>Add to Cart</button>
+          </div>
+        </div>
+      </div>
+    `).join('');
+    updateCartUI();
+  }
+
+  function filterCategory(cat, btn) {
+    currentFilter = cat;
+    document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderMenu(cat);
+  }
+
+  function renderHistory() {
+    history_orders = JSON.parse(localStorage.getItem('cad_history') || '[]');
+    const list = document.getElementById('historyList');
+    if (history_orders.length === 0) {
+      list.innerHTML = `
+        <div class="empty-state">
+          <div class="empty-icon">&#127869;</div>
+          <h3>No orders yet</h3>
+          <p>You have not placed any orders. Head to the menu and order something delicious!</p>
+          <button class="btn-primary" onclick="navigate('menu')">Browse Menu</button>
+        </div>
+      `;
+      return;
+    }
+    list.innerHTML = history_orders.map(order => `
+      <div class="order-card">
+        <div class="order-card-header">
+          <span class="order-id">Order #${order.id}</span>
+          <span class="order-date">Order Date & Time: ${order.date}</span>
+        </div>
+        <ul class="order-items">
+          ${order.items.map(i => `
+            <li>
+              <span>Food Name: ${i.name}</span>
+              <span>Quantity: ${i.qty}</span>
+            </li>
+          `).join('')}
+        </ul>
+        <div class="order-total">
+          <span>Total Amount</span>
+          <span>&#8377;${order.total}</span>
+        </div>
+        <div style="margin-top:14px;">
+          <span class="order-status">Order Status: ${order.status || 'Delivered'}</span>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function showToast(msg, type) {
+    const container = document.getElementById('toastContainer');
+    const el = document.createElement('div');
+    el.className = 'toast ' + (type || '');
+    el.innerHTML = (type === 'success' ? '&#10003; ' : '&#9888; ') + msg;
+    container.appendChild(el);
+    setTimeout(() => el.remove(), 3200);
+  }
+
+  updateAuthUI();
+  renderHome();
+  const initialPage = (window.location.hash || '#home').replace('#', '');
+  navigate(['home','login','menu','history','logout'].includes(initialPage) ? initialPage : 'home');
+</script>
+</body>
+</html>
+
+
+
